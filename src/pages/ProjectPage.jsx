@@ -3,7 +3,6 @@ import { useParams, Link } from "react-router-dom";
 import { ProjectContext } from "../context/ProjectContext";
 import PageShell from "../components/layout/PageShell";
 import AlertBadge from "../components/alerts/AlertBadge";
-import SubscribeModal from "../components/notifications/SubscribeModal";
 import { MapContainer, TileLayer, Marker } from "react-leaflet";
 import L from "leaflet";
 
@@ -17,7 +16,6 @@ const defaultIcon = L.divIcon({
 export default function ProjectPage() {
     const { id } = useParams();
     const { projects } = useContext(ProjectContext);
-    const [modalOpen, setModalOpen] = useState(false);
 
     const project = projects.find(p => p.id === id);
 
@@ -102,21 +100,15 @@ export default function ProjectPage() {
                     <div className="border border-ink p-6 text-center bg-grey-50">
                         <h3 className="font-mono font-bold text-lg mb-2">Affected by this?</h3>
                         <p className="font-serif text-sm mb-4">Get direct alerts on your phone whenever there is a major update.</p>
-                        <button
-                            onClick={() => setModalOpen(true)}
-                            className="w-full bg-ink text-paper font-mono font-bold py-3 hover:bg-paper hover:text-ink border border-ink transition-colors focus:outline-none focus:ring-2 focus:ring-ink focus:ring-offset-2"
+                        <Link
+                            to="/subscribe"
+                            className="block w-full bg-ink text-paper font-mono font-bold py-3 hover:bg-paper hover:text-ink border border-ink transition-colors focus:outline-none focus:ring-2 focus:ring-ink focus:ring-offset-2"
                         >
                             SUBSCRIBE FOR UPDATES
-                        </button>
+                        </Link>
                     </div>
                 </div>
             </div>
-
-            <SubscribeModal
-                isOpen={modalOpen}
-                onClose={() => setModalOpen(false)}
-                defaultArea={project.region}
-            />
         </PageShell>
     );
 }
