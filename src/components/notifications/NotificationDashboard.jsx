@@ -1,18 +1,44 @@
-import { useContext } from "react";
+import { useContext, useState } from "react";
 import { SubscriberContext } from "../../context/SubscriberContext";
 import { ProjectContext } from "../../context/ProjectContext";
+import { HYDERABAD_REGIONS } from "../../data/mockData";
 
 export default function NotificationDashboard() {
-    const { preferences, updatePreferences } = useContext(SubscriberContext);
+    const { preferences, updatePreferences, userEmail, sendDemoAlert } = useContext(SubscriberContext);
     const { projects } = useContext(ProjectContext);
+    const [saving, setSaving] = useState(false);
+    const [sendLoading, setSendLoading] = useState(false);
+    const [sendSuccess, setSendSuccess] = useState(false);
+    const [saveSuccess, setSaveSuccess] = useState(false);
 
-    const areas = Array.from(new Set(projects.map(p => p.region))).filter(Boolean).sort();
+    const areas = [...HYDERABAD_REGIONS].sort();
 
     const handleToggle = (area) => {
+        setSaveSuccess(false);
         if (preferences.includes(area)) {
             updatePreferences(preferences.filter(p => p !== area));
         } else {
             updatePreferences([...preferences, area]);
+        }
+    };
+
+    const handleSave = () => {
+        setSaving(true);
+        // Simulate save delay
+        setTimeout(() => {
+            setSaving(false);
+            setSaveSuccess(true);
+            setTimeout(() => setSaveSuccess(false), 3000);
+        }, 800);
+    };
+
+    const handleDemoAlert = async () => {
+        setSendLoading(true);
+        setSendSuccess(false);
+        const res = await sendDemoAlert();
+        setSendLoading(false);
+        if (res.success) {
+            setSendSuccess(true);
         }
     };
 
@@ -24,7 +50,6 @@ export default function NotificationDashboard() {
                 </div>
                 <div>
                     <h2 className="text-xl md:text-2xl font-bold uppercase tracking-tight">Dashboard Linked</h2>
-                    <p className="text-sm font-serif">Your Telegram account is active.</p>
                 </div>
             </div>
 
@@ -45,8 +70,46 @@ export default function NotificationDashboard() {
                 })}
             </div>
 
-            <div className="mt-8 pt-4 border-t-2 border-ink text-xs font-mono opacity-80">
-                Changes are saved automatically and synchronized with your bot.
+            <div className="mt-8 pt-6 border-t-2 border-ink space-y-4">
+                <div className="flex flex-col md:flex-row gap-4">
+                    <button
+                        onClick={handleSave}
+                        disabled={saving}
+                        className="flex-1 bg-ink text-paper py-3 font-bold uppercase tracking-wider hover:bg-white hover:text-ink border-2 border-ink transition-all disabled:opacity-50"
+                    >
+                        {saving ? "Saving..." : (saveSuccess ? "Saved ✓" : "Save Preferences")}
+                    </button>
+
+                    <button
+                        onClick={handleDemoAlert}
+                        disabled={sendLoading || !userEmail}
+                        className="flex-1 border-2 border-ink py-3 font-bold uppercase tracking-wider hover:bg-ink hover:text-paper transition-all disabled:opacity-50"
+                    >
+                        {sendLoading ? "Sending..." : "Send Demo Alert"}
+                    </button>
+                </div>
+
+                <div className="flex flex-col gap-2">
+                    {userEmail && (
+                        <div className="text-xs font-mono opacity-80 uppercase">
+                            Linked to: <span className="font-bold underline">{userEmail}</span>
+                        </div>
+                    )}
+
+                    {sendSuccess && (
+                        <div className="text-ink p-2 text-xs font-bold border border-ink text-center animate-pulse">
+                            DEMO ALERT SENT! CHECK YOUR INBOX.
+                        </div>
+                    )}
+
+                </div>
+                <div className="flex flex-col gap-2">
+                    <a href="/">
+                        <button className="w-full bg-ink text-paper py-3 font-bold uppercase tracking-wider hover:bg-white hover:text-ink border-2 border-ink transition-all disabled:opacity-50">
+                            Go to back Home Page
+                        </button>
+                    </a>
+                </div>
             </div>
         </div>
     );
