@@ -13,9 +13,9 @@ def send_email(to_email, subject, html_content):
     # SMTP credentials usually come from the server environment in a CGI context
     host = os.environ.get('SMTP_HOST', "smtp.gmail.com")
     port = int(os.environ.get('SMTP_PORT', 587))
-    user = os.environ.get('SMTP_USER', "katarinatorex@gmail.com")
-    password = os.environ.get('SMTP_PASS', "facqqackeqxibqvl")
-    sender = os.environ.get('SMTP_FROM', 'CivicWatch <katarinatorex@gmail.com>')
+    user = os.environ.get('SMTP_USER', "<MAIL>")
+    password = os.environ.get('SMTP_PASS', "<API KEY>")
+    sender = os.environ.get('SMTP_FROM', ' <MAIL>')
 
     if not host or not user:
         return {"success": True, "mocked": True, "info": "SMTP not configured"}
